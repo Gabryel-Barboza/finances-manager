@@ -2,7 +2,7 @@
 {% load static %}
 {% block content %}
 <link rel="stylesheet" href="{% static 'bank/css/styles.css' %}">
-{#
+{% comment %}
   ========================================================
    Formulário de Transação
    Cria uma nova transação financeira (crédito/débito).
@@ -10,7 +10,7 @@
    pelo TransactionForm.clean().
    Campos: amount (valor), type (CREDIT/DEBIT), account
   ========================================================
-#}
+{% endcomment %}
 <a href="{% url 'bank_dashboard' %}" class="btn btn-secondary" style="margin-bottom: 1.5rem;">Voltar ao Dashboard</a>
 
 <div class="form-container">

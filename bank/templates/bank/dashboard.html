@@ -1,15 +1,15 @@
 {% extends 'base.html' %}
 {% load static %}
 {% block content %}
-<link rel="stylesheet" href="{% static 'bank/css/styles.css' %}">
-{#
+{% block local_css %}<link rel="stylesheet" href="{% static 'bank/css/styles.css' %}"> {% endblock %}
+{% comment %}
   ========================================================
    Dashboard Financeiro
    Exibe o saldo consolidado da conta principal do
    usuário e as 10 transações mais recentes.
    O contexto é fornecido por DashboardView.get_context_data()
   ========================================================
-#}
+{% endcomment %}
 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
   <h1>Seu Dashboard Financeiro</h1>
   <a href="{% url 'create_transaction' %}" class="btn">Nova Movimentação</a>

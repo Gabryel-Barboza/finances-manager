@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{#
+{% comment %}
   ========================================================
    Página de Login
    Usa a UserLoginView (django.contrib.auth.views.LoginView).
@@ -8,7 +8,7 @@
    Usuários já autenticados são redirecionados ao dashboard
    via redirect_authenticated_user=True na URL config.
   ========================================================
-#}
+{% endcomment %}
 {% block content %}
 
 <div class="auth-wrapper">

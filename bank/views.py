@@ -2,6 +2,7 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.messages.views import SuccessMessageMixin
 from django.urls import reverse_lazy
 from django.views.generic import CreateView, TemplateView
+from django.contrib import messages
 
 from .models import Account, Transaction
 from .forms import TransactionForm
@@ -42,3 +43,17 @@ class TransactionCreateView(LoginRequiredMixin, SuccessMessageMixin, CreateView)
     success_message = 'Movimentação financeira realizada!'
 
     success_url = reverse_lazy('bank_dashboard')
+
+    def get_form(self, form_class=None):
+        form = super().get_form(form_class)
+        # Adiciona multi-tenancy ao formulário e evita a visualização de outras contas
+        form.fields['account'] = Account.objects.filter(user=self.request.user)
+
+        return form
+
+    def form_invalid(self, form):
+        messages.error(self.request, 'Não foi possível realizar a movimentação. Verifique os erros abaixo.')
+
+        return super().form_invalid(form)
+        
+    

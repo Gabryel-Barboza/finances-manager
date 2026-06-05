@@ -1,4 +1,4 @@
-{#
+{% comment %}
  ============================================================
   TEMPLATE BASE (base.html)
   Layout principal do projeto. Todos os templates filhos
@@ -14,7 +14,7 @@
     - Main block para conteúdo específico de cada página
     - Footer padrão
  ============================================================
-#}
+{% endcomment %}
 {% load static %}
 <!DOCTYPE html>
 <html lang="pt-br">
@@ -23,6 +23,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block title %}FinTrack Pro{% endblock %}</title>
   <link rel="stylesheet" href="{% static 'css/globals.css' %}">
+  {% block local_css %}
 </head>
 <body>
   {# --- Header com navegação --- #}
