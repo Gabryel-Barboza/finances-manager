@@ -1,5 +1,5 @@
 <div align="center">
-  <h1>💰 Fintrack Pro</h1>
+  <h1>Fintrack Pro</h1>
   <p><strong>Sistema de gerenciamento financeiro pessoal</strong></p>
   <p>
     <img src="https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white" alt="Python 3.13">
@@ -13,16 +13,16 @@
 
 ## Sobre o Projeto
 
-**Fintrack Pro** é um sistema web para gerenciamento de finanças pessoais, desenvolvido como projeto de aprendizado em Django puro. O objetivo foi explorar ao máximo o **core do Django** — ORM, sistema de autenticação, formulários, admin personalizado, templates, signals, validações — antes de evoluir para projetos mais avançados com Django REST Framework e React.
+**Fintrack Pro** é um sistema web para gerenciamento de finanças pessoais, desenvolvido como segundo projeto de aprendizado em Django. O objetivo foi explorar ao máximo o **core do Django** — ORM, autenticação, formulários, admin, templates, signals, middlewares e Class-Based Views — antes de evoluir para projetos com Django REST Framework e React.
 
 ### Funcionalidades
 
-- **Autenticação completa** — Cadastro, login, logout e recuperação de senha
-- **Gerenciamento de usuários** — Perfil personalizado com email como identificador principal
-- **Contas financeiras** — Criação, edição e exclusão de contas com saldo em tempo real
-- **Transações** — Registro de créditos e débitos com atualização automática do saldo
-- **Dashboard** — Visão geral do saldo total, últimas transações e resumo financeiro
-- **Interface responsiva** — Frontend amigável e adaptável a dispositivos móveis
+- **Autenticação** — Cadastro, login e logout com email como identificador principal
+- **Contas financeiras** — Criação automática de conta ao registrar usuário, via signals
+- **Transações** — Registro de créditos e débitos com validação de saldo insuficiente
+- **Dashboard** — Saldo consolidado e histórico das últimas 10 transações
+- **Admin Django** — Interface administrativa completa com inlines e autocomplete
+- **Middleware de auditoria** — Log de todas as requisições no terminal do servidor
 
 ### Tecnologias
 
@@ -33,7 +33,7 @@
 | Banco de Dados | PostgreSQL 18 |
 | Autenticação | Django Auth + Custom User Model |
 | Containerização | Docker + Docker Compose |
-| Gerenciamento de dependências | pip + uv |
+| Gerenciamento | pip + uv |
 
 ---
 
@@ -71,112 +71,69 @@ erDiagram
     }
 ```
 
-### User (Usuário)
+### User
 
-Modelo de usuário customizado que substitui o `username` pelo `email` como campo de autenticação principal (`USERNAME_FIELD = 'email'`). Herda todas as funcionalidades do `AbstractUser` do Django, garantindo compatibilidade total com o sistema de permissões e grupos.
+Modelo de usuário customizado que substitui o `username` pelo `email` como campo de autenticação principal (`USERNAME_FIELD = 'email'`). Usa UUID como primary key para evitar enumeração de usuários. Herda do `AbstractUser` do Django, mantendo compatibilidade com o sistema de permissões.
 
-### Account (Conta)
+### Account
 
-Representa uma conta financeira do usuário (ex: "Carteira", "Conta Corrente", "Poupança"). Cada conta mantém um saldo (`value`) que é atualizado automaticamente conforme as transações são registradas.
+Representa uma conta financeira (ex: "Conta inicial"). Cada usuário recebe uma conta automaticamente ao se cadastrar via signal `auto_create_account`. O saldo é atualizado automaticamente a cada transação.
 
-### Transaction (Transação)
+### Transaction
 
-Registra movimentações financeiras de crédito ou débito vinculadas a uma conta. Inclui validações para impedir saldo negativo em débitos e é integrada via `TransactionInline` no admin para visualização direta nas contas.
+Registra movimentações de crédito ou débito vinculadas a uma conta. Validações no formulário impedem valores negativos e débitos com saldo insuficiente. O saldo da conta é atualizado via signal `update_account_balance` usando `F()` expressions para evitar race conditions.
 
 ---
 
-## Layout do Sistema
+## Fluxo do Sistema
 
-### Autenticação
-
-- **Tela de Login** — Formulário com autenticação por email e senha
-- **Tela de Cadastro** — Registro de novos usuários com validações em tempo real
-- **Recuperação de Senha** — Fluxo completo de redefinição via email
-- **Proteção de Rotas** — Redirecionamento automático para login em páginas restritas
-
-### Dashboard
-
-- **Visão Geral** — Cards com saldo total, receitas do mês e despesas do mês
-- **Últimas Transações** — Lista das transações mais recentes
-- **Gráfico de Gastos** — Distribuição de despesas por conta
-- **Acesso Rápido** — Botões para nova transação e nova conta
-
-### Contas
-
-- **Listagem** — Todas as contas do usuário com saldo atualizado
-- **Criação/Edição** — Formulário para gerenciar contas
-- **Exclusão** — Remoção com confirmação e proteção de integridade
-
-### Transações
-
-- **Histórico Completo** — Lista paginada de todas as transações
-- **Filtros** — Por tipo (crédito/débito), conta e período
-- **Registro** — Formulário com validação de saldo disponível
-- **Atualização Automática** — Saldo da conta é recalculado a cada transação
+```mermaid
+flowchart LR
+    A[Usuário acessa /users/register] --> B{Cadastro}
+    B --> C[Conta criada via signal]
+    C --> D[Dashboard com saldo]
+    D --> E[Nova transação]
+    E --> F{Valida saldo}
+    F -->|OK| G[Saldo atualizado via signal]
+    F -->|Erro| H[Mensagem de erro]
+```
 
 ---
 
 ## Como Executar
 
-### Pré-requisitos
-
-- [Docker](https://docs.docker.com/get-docker/) + [Docker Compose](https://docs.docker.com/compose/install/)
-- ou Python 3.13 + PostgreSQL (para execução local)
-
 ### Com Docker (recomendado)
 
 ```bash
-# Clone o repositório
 git clone https://github.com/seu-usuario/fintrack-pro.git
 cd fintrack-pro
 
-# Configure as variáveis de ambiente
-cp .env.example .env
-# Edite o .env com suas configurações
-
-# Inicie os containers
+# Configure o .env (use .env.example como template)
 docker compose up -d
 
-# Acesse a aplicação
-# http://localhost:8080
+# Acesse: http://localhost:8080
+# Admin:  http://localhost:8080/admin/
 ```
 
 ### Sem Docker
 
 ```bash
-# Clone e configure o ambiente
-git clone https://github.com/seu-usuario/fintrack-pro.git
-cd fintrack-pro
-
-# Crie o virtual environment
-python -m venv .venv
-source .venv/bin/activate  # Linux/Mac
-# .venv\Scripts\activate   # Windows
-
-# Instale as dependências
+python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-
-# Configure o banco PostgreSQL e ajuste o .env
-
-# Execute as migrações
 python manage.py migrate
-
-# Inicie o servidor
 python manage.py runserver
 ```
 
 ### Variáveis de Ambiente
 
 ```env
-# Django
-DJANGO_SECRET_KEY=sua-chave-secreta-aqui
+DJANGO_SECRET_KEY=sua-chave-secreta
 DJANGO_DEBUG=True
 
-# PostgreSQL
 POSTGRES_USER=fintrack-admin
 POSTGRES_DB=fintrack-main
-POSTGRES_PASSWORD=sua-senha-aqui
-POSTGRES_HOST=localhost    # ou "db" com Docker
+POSTGRES_PASSWORD=sua-senha
+POSTGRES_HOST=db       # "localhost" sem Docker
 POSTGRES_PORT=5432
 ```
 
@@ -186,61 +143,70 @@ POSTGRES_PORT=5432
 
 ```
 fintrack-pro/
-├── bank/                  # App de contas e transações
-│   ├── admin.py           # Configuração do admin
-│   ├── forms.py           # Formulários com validações
-│   ├── models.py          # Account e Transaction
-│   ├── templates/         # Templates do app bank
-│   ├── urls.py            # Rotas do app bank
-│   └── views.py           # Views do app bank
-├── core/                  # Configuração central do Django
-│   ├── settings.py        # Configurações do projeto
-│   ├── urls.py            # Rotas principais
-│   └── wsgi.py / asgi.py
-├── users/                 # App de autenticação e usuários
-│   ├── admin.py           # Admin personalizado do User
-│   ├── models.py          # Custom User Model
-│   ├── templates/         # Templates de auth
-│   ├── urls.py            # Rotas de autenticação
-│   └── views.py           # Views de auth
-├── static/                # Arquivos estáticos (CSS, JS, imagens)
-├── templates/             # Templates globais (base.html)
-├── media/                 # Uploads de usuários
-├── compose.yml            # Orquestração Docker
-├── Dockerfile             # Imagem da aplicação
-├── start.sh               # Script de inicialização
-└── requirements.txt       # Dependências Python
+├── bank/                      # App financeiro
+│   ├── admin.py               # Admin com inlines e TransactionForm
+│   ├── apps.py                # Registro de signals no ready()
+│   ├── forms.py               # TransactionForm com validações
+│   ├── models.py              # Account e Transaction
+│   ├── signals.py             # auto_create_account e update_account_balance
+│   ├── templates/bank/        # dashboard.html, transactionForm.html
+│   ├── urls.py                # Rotas do módulo financeiro
+│   └── views.py               # DashboardView e TransactionCreateView
+├── core/                      # Configuração central
+│   ├── middlewares.py          # AuditLogMiddleware
+│   ├── settings.py            # Config com PostgreSQL e AUTH_USER_MODEL
+│   └── urls.py                # Inclusão das rotas dos apps
+├── users/                     # App de autenticação
+│   ├── admin.py               # UserAdmin com forms customizados
+│   ├── forms.py               # CustomUserCreationForm e CustomUserChangeForm
+│   ├── models.py              # User (AbstractUser + UUID + email unique)
+│   ├── templates/users/       # userLogin.html, userRegister.html
+│   ├── urls.py                # Rotas de autenticação
+│   └── views.py               # UserRegisterView, UserLoginView, UserLogoutView
+├── templates/                 # Template base (base.html)
+├── static/                    # CSS global (globals.css)
+├── compose.yml                # Docker Compose (Django + PostgreSQL)
+└── Dockerfile                 # Imagem Docker baseada em python:3.13-slim
 ```
 
 ---
 
 ## Admin Django
 
-O projeto conta com uma interface administrativa completa em `/admin/`:
+A interface administrativa em `/admin/` oferece:
 
-- **Usuários** — CRUD completo, busca por nome/email, filtros por status
-- **Contas** — Gerenciamento com autocomplete de usuário e transações em linha (inline)
-- **Transações** — Listagem com filtros por tipo, busca por conta, edição rápida
+- **Usuários** — CRUD com busca por username/email, filtros por status
+- **Contas** — Gerenciamento com autocomplete de usuário e transações em inline
+- **Transações** — Listagem com filtro por tipo, reaproveita TransactionForm
 
 ---
 
-## Objetivo de Aprendizado
+## Middleware de Auditoria
 
-Este é o **segundo projeto da minha jornada Django**, focado em dominar o core do framework antes de partir para tecnologias mais avançadas. Conceitos praticados:
+O `AuditLogMiddleware` intercepta todas as requisições e exibe no terminal:
 
-- ✅ Custom User Model com autenticação por email
-- ✅ Relacionamentos ForeignKey e choices
-- ✅ Django Admin personalizado (inlines, autocomplete, search, filters)
-- ✅ Django Forms com validação customizada
-- ✅ Sistema de templates com herança e partials
-- ✅ Autenticação e autorização
-- ✅ ORM avançado (select_related, aggregate)
-- ✅ Docker e Docker Compose para desenvolvimento
-- ✅ PostgreSQL como banco de produção
-- ✅ Signals para atualização automática de saldos
-- ✅ Testes com unittest do Django
-- ✅ Messages framework para feedback ao usuário
-- ✅ Class-Based Views
+```
+[AUDITORIA] Usuário admin@email.com fez uma requisição POST na rota /bank/transactions/create/ - Status Code 302
+```
+
+---
+
+## Conceitos Praticados
+
+- Custom User Model com USERNAME_FIELD = 'email'
+- UUID como primary key
+- Class-Based Views (CreateView, TemplateView, LoginView)
+- UserPassesTestMixin e LoginRequiredMixin
+- Django Signals (post_save para criação de conta e atualização de saldo)
+- F() expressions para evitar race conditions
+- ModelForm com validação cruzada (clean) e por campo (clean_<field>)
+- Django Admin com inlines, autocomplete, search, filters e form customizado
+- Template inheritance com blocks e includes
+- Messages Framework para feedback ao usuário
+- Middleware customizado
+- Django ORM com select_related, filter, order_by
+- Docker Compose com PostgreSQL e healthcheck
+- Configuração segura com python-decouple
 
 ---
 
