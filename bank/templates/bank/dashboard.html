@@ -1,7 +1,11 @@
 {% extends 'base.html' %}
 {% load static %}
+
+{% block local_css %}
+<link rel="stylesheet" href="{% static 'bank/css/styles.css' %}"> 
+{% endblock %}
+
 {% block content %}
-{% block local_css %}<link rel="stylesheet" href="{% static 'bank/css/styles.css' %}"> {% endblock %}
 {% comment %}
   ========================================================
    Dashboard Financeiro

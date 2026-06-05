@@ -1,7 +1,11 @@
 {% extends 'base.html' %}
 {% load static %}
+
+{% block local_css %}
+<link rel="stylesheet" href="{% static 'bank/css/styles.css' %}"> 
+{% endblock %}
+
 {% block content %}
-<link rel="stylesheet" href="{% static 'bank/css/styles.css' %}">
 {% comment %}
   ========================================================
    Formulário de Transação

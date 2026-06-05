@@ -47,7 +47,7 @@ class TransactionCreateView(LoginRequiredMixin, SuccessMessageMixin, CreateView)
     def get_form(self, form_class=None):
         form = super().get_form(form_class)
         # Adiciona multi-tenancy ao formulário e evita a visualização de outras contas
-        form.fields['account'] = Account.objects.filter(user=self.request.user)
+        form.fields['account'].queryset = Account.objects.filter(user=self.request.user)
 
         return form
 
