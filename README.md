@@ -253,7 +253,7 @@ Este projeto está sob a licença MIT.
 <div align="center">
   <p>Desenvolvido como parte do portfólio de aprendizado em Django</p>
   <p>
-    <a href="https://github.com/seu-usuario">GitHub</a> •
-    <a href="https://www.linkedin.com/in/seu-linkedin/">LinkedIn</a>
+    <a href="https://github.com/gabryel-barboza">GitHub</a> •
+    <a href="https://www.linkedin.com/in/gabryel-barboza-nunes-35a9a6311/">LinkedIn</a>
   </p>
 </div>
