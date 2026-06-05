@@ -44,8 +44,9 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    'users',
-    'bank',
+    # Apps do projeto
+    'users',  # Autenticação e modelo de usuário customizado
+    'bank',   # Contas financeiras e transações
 ]
 
 MIDDLEWARE = [
@@ -56,6 +57,8 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    # Middleware customizado que loga todas as requisições no terminal
+    'core.middlewares.AuditLogMiddleware',
 ]
 
 ROOT_URLCONF = 'core.urls'
@@ -116,8 +119,10 @@ AUTH_PASSWORD_VALIDATORS = [
 
 AUTH_USER_MODEL = 'users.User'
 
+LOGIN_REDIRECT_URL = 'bank_dashboard'
+LOGOUT_REDIRECT_URL = 'user_login'
 
-# Internationalization
+LOGIN_URL = 'user_login'
 # https://docs.djangoproject.com/en/6.0/topics/i18n/
 
 LANGUAGE_CODE = 'pt-br'
