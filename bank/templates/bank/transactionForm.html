@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'bank/css/styles.css' %}">
+{#
+  ========================================================
+   Formulário de Transação
+   Cria uma nova transação financeira (crédito/débito).
+   A validação de saldo insuficiente é feita no backend
+   pelo TransactionForm.clean().
+   Campos: amount (valor), type (CREDIT/DEBIT), account
+  ========================================================
+#}
+<a href="{% url 'bank_dashboard' %}" class="btn btn-secondary" style="margin-bottom: 1.5rem;">Voltar ao Dashboard</a>
+
+<div class="form-container">
+  <h2 style="margin-top: 0; margin-bottom: 1.5rem;">Registrar Transação</h2>
+
+  <form method="post">
+    {% csrf_token %}
+
+    {# Erros globais do formulário (ex: saldo insuficiente) #}
+    {% if form.non_field_errors %}
+      <div class="error-box">
+        {% for error in form.non_field_errors %}
+          {{ error }}
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {# Itera sobre todos os campos do formulário dinamicamente #}
+    {% for field in form %}
+      <div class="form-group">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% if field.errors %}
+          <span style="color: var(--error); font-size: 0.85rem; display: block; margin-top: 0.25rem;">
+            {{ field.errors.0 }}
+          </span>
+        {% endif %}
+      </div>
+    {% endfor %}
+
+    <button type="submit" class="btn" style="width: 100%; padding: 0.75rem; margin-top: 1rem;">Confirmar Operação</button>
+  </form>
+</div>
+{% endblock %}

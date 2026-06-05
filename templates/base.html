@@ -1,0 +1,73 @@
+{#
+ ============================================================
+  TEMPLATE BASE (base.html)
+  Layout principal do projeto. Todos os templates filhos
+  estendem este arquivo usando {% extends 'base.html' %}.
+
+  Blocos disponíveis:
+    - title:   Título da aba do navegador
+    - content: Conteúdo principal da página
+
+  Estrutura:
+    - Header com logo e navegação condicional (logado vs anônimo)
+    - Messages container para flash messages do Django
+    - Main block para conteúdo específico de cada página
+    - Footer padrão
+ ============================================================
+#}
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}FinTrack Pro{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/globals.css' %}">
+</head>
+<body>
+  {# --- Header com navegação --- #}
+  {# A nav exibe opções diferentes para usuários logados vs anônimos #}
+  <header>
+    <div class="nav-container">
+      <a href="/" class="logo">FinTrack Pro</a>
+      <nav class="nav-menu">
+        {% if user.is_authenticated %}
+          <span style="color: var(--text-muted);">Olá, <strong>{{ user.username }}</strong></span>
+          <a href="/admin/">Painel Admin</a>
+          {# Logout via POST com CSRF token por segurança #}
+          <form action="{% url 'user_logout' %}" method="post" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-secondary" style="padding: 0.4rem 0.8rem; font-size: 0.85rem;">Sair</button>
+          </form>
+        {% else %}
+          <a href="{% url 'user_login' %}">Login</a>
+          <a href="{% url 'user_register' %}" class="btn" style="padding: 0.4rem 0.8rem; font-size: 0.85rem;">Cadastrar-se</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  {# --- Bloco de Mensagens Flash --- #}
+  {# Exibe mensagens do Django Messages Framework #}
+  {% if messages %}
+    <div class="messages-container">
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">
+          {{ message }}
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  {# --- Conteúdo Principal (substituído pelos templates filhos) --- #}
+  <main>
+    {% block content %}
+    {% endblock %}
+  </main>
+
+  <footer>
+    &copy; 2026 FinTrack Pro
+  </footer>
+
+</body>
+</html>

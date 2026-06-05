@@ -1,0 +1,207 @@
+/* ==========================================================
+   Tema Escuro - Variáveis Globais
+   Paleta de cores baseada em tons escuros com verde como
+   cor principal (associada a finanças/dinheiro).
+   ========================================================== */
+:root {
+  --bg-primary: #121214;
+  --bg-secondary: #1a1a1e;
+  --text-main: #e1e1e6;
+  --text-muted: #8d8d99;
+  --brand: #00b37e;
+  --brand-hover: #00875f;
+  --border: #29292e;
+  --error: #f75a68;
+}
+
+body {
+  background-color: var(--bg-primary);
+  color: var(--text-main);
+  font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+header {
+  background-color: var(--bg-secondary);
+  border-bottom: 1px solid var(--border);
+  padding: 1rem 2rem;
+}
+
+.nav-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.logo {
+  color: var(--brand);
+  text-decoration: none;
+  font-size: 1.4rem;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.nav-menu {
+  display: flex;
+  gap: 1.5rem;
+  align-items: center;
+}
+
+.nav-menu a {
+  color: var(--text-main);
+  text-decoration: none;
+  font-size: 0.95rem;
+  transition: color 0.2s;
+}
+
+.nav-menu a:hover {
+  color: var(--brand);
+}
+
+main {
+  flex: 1;
+  max-width: 1200px;
+  width: 100%;
+  margin: 2rem auto;
+  padding: 0 1rem;
+  box-sizing: border-box;
+}
+
+footer {
+  background-color: var(--bg-secondary);
+  border-top: 1px solid var(--border);
+  text-align: center;
+  padding: 1rem;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+/* Componentes Globais Reutilizáveis */
+.btn {
+  background-color: var(--brand);
+  color: #ffffff;
+  padding: 0.6rem 1.2rem;
+  border: none;
+  border-radius: 6px;
+  text-decoration: none;
+  font-weight: bold;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: background-color 0.2s, transform 0.1s;
+  display: inline-block;
+  text-align: center;
+}
+
+.btn:hover {
+  background-color: var(--brand-hover);
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+.btn-secondary {
+  background-color: transparent;
+  color: var(--text-main);
+  border: 1px solid var(--border);
+}
+
+.btn-secondary:hover {
+  background-color: var(--border);
+}
+
+/* Container de Alertas/Mensagens Flash */
+.messages-container {
+  max-width: 1200px;
+  margin: 1rem auto 0 auto;
+  padding: 0 1rem;
+}
+
+.alert {
+  padding: 1rem;
+  border-radius: 6px;
+  margin-bottom: 1rem;
+  font-weight: 500;
+}
+
+.alert-success { background-color: #015f43; color: #fff; border-left: 5px solid var(--brand); }
+.alert-error { background-color: #aa2834; color: #fff; border-left: 5px solid var(--error); }
+
+.auth-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 70vh;
+  }
+
+.auth-card {
+  background-color: var(--bg-secondary, #1a1a1e);
+  border: 1px solid var(--border, #29292e);
+  border-radius: 8px;
+  padding: 2.5rem;
+  width: 100%;
+  max-width: 420px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+}
+.auth-card h2 {
+  margin-top: 0;
+  margin-bottom: 1.5rem;
+  color: var(--text-main, #e1e1e6);
+  font-size: 1.75rem;
+}
+
+.form-group {
+  margin-bottom: 1.25rem;
+}
+.form-group label {
+  display: block;
+  margin-bottom: 0.5rem;
+  color: var(--text-muted, #8d8d99);
+  font-size: 0.9rem;
+}
+
+/* Estilização universal para os inputs gerados pelo Django */
+.auth-card input[type="text"],
+.auth-card input[type="email"],
+.auth-card input[type="password"] {
+  width: 100%;
+  padding: 0.75rem;
+  background-color: var(--bg-primary, #121214);
+  border: 1px solid var(--border, #29292e);
+  border-radius: 4px;
+  color: var(--text-main, #e1e1e6);
+  font-size: 1rem;
+  box-sizing: border-box;
+  transition: border-color 0.2s;
+}
+.auth-card input:focus {
+  border-color: var(--brand, #04d361);
+  outline: none;
+}
+
+.auth-footer {
+  margin-top: 1.5rem;
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--text-muted, #8d8d99);
+}
+.auth-footer a {
+  color: var(--brand, #04d361);
+  text-decoration: none;
+}
+
+.errorlist {
+  color: #f75a68;
+  list-style: none;
+  padding: 0;
+  font-size: 0.85rem;
+  margin-bottom: 1rem;
+}

@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{#
+  ========================================================
+   Página de Cadastro
+   Usa a UserRegisterView com CustomUserCreationForm.
+   O formulário exige username, email e senha (2x).
+   Após o cadastro, o usuário é redirecionado para a tela
+   de login. Um signal (auto_create_account) cria
+   automaticamente uma conta financeira inicial.
+   Usuários já logados são redirecionados ao dashboard.
+  ========================================================
+#}
+{% block content %}
+
+<div class="auth-wrapper">
+  <div class="auth-card">
+    <h2>Criar Nova Conta</h2>
+    
+    <form method="post">
+      {% csrf_token %}
+      
+      {% if form.non_field_errors %}
+        <div class="errorlist">
+          {{ form.non_field_errors }}
+        </div>
+      {% endif %}
+
+      {% for field in form %}
+        <div class="form-group">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.errors %}
+            <span class="errorlist">{{ field.errors.0 }}</span>
+          {% endif %}
+        </div>
+      {% endfor %}
+
+      <button type="submit" class="btn" style="width: 100%; padding: 0.75rem; margin-top: 1rem;">Finalizar Cadastro</button>
+    </form>
+
+    <div class="auth-footer">
+      Já possui cadastro? <a href="{% url 'user_login' %}">Faça login</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

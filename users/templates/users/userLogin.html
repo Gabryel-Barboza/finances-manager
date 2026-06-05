@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{#
+  ========================================================
+   Página de Login
+   Usa a UserLoginView (django.contrib.auth.views.LoginView).
+   O campo "username" no formulário corresponde ao email,
+   pois USERNAME_FIELD = 'email' no modelo User.
+   Usuários já autenticados são redirecionados ao dashboard
+   via redirect_authenticated_user=True na URL config.
+  ========================================================
+#}
+{% block content %}
+
+<div class="auth-wrapper">
+  <div class="auth-card">
+    <h2>Acessar Conta</h2>
+    
+    <form method="post">
+      {% csrf_token %}
+      
+      {% if form.non_field_errors %}
+        <div class="errorlist">
+          {{ form.non_field_errors }}
+        </div>
+      {% endif %}
+
+      {% for field in form %}
+        <div class="form-group">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.errors %}
+            <span class="errorlist">{{ field.errors.0 }}</span>
+          {% endif %}
+        </div>
+      {% endfor %}
+
+      <button type="submit" class="btn" style="width: 100%; padding: 0.75rem; margin-top: 1rem;">Entrar</button>
+    </form>
+
+    <div class="auth-footer">
+      Não tem uma conta? <a href="{% url 'user_register' %}">Cadastre-se aqui</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

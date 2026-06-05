@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'bank/css/styles.css' %}">
+{#
+  ========================================================
+   Dashboard Financeiro
+   Exibe o saldo consolidado da conta principal do
+   usuário e as 10 transações mais recentes.
+   O contexto é fornecido por DashboardView.get_context_data()
+  ========================================================
+#}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+  <h1>Seu Dashboard Financeiro</h1>
+  <a href="{% url 'create_transaction' %}" class="btn">Nova Movimentação</a>
+</div>
+
+{# Card de saldo consolidado #}
+<div class="dashboard-grid">
+  <div class="balance-card">
+    <span style="color: var(--text-muted); font-size: 0.9rem;">Saldo Consolidado</span>
+    <div class="balance-amount">R$ {{ account.value|default:"0,00" }}</div>
+    <span style="color: var(--text-muted); font-size: 0.85rem;">{{ account.name }}</span>
+  </div>
+</div>
+
+{# Tabela de transações recentes #}
+<div class="transaction-history">
+  <h3>Histórico Recente de Transações</h3>
+  <table class="history-table">
+    <thead>
+      <tr>
+        <th>Data/Hora</th>
+        <th>Tipo</th>
+        <th>Valor</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for transaction in transactions %}
+      <tr>
+        <td style="color: var(--text-muted);">{{ transaction.created_at|date:"d/m/Y H:i" }}</td>
+        <td>
+          {% if transaction.type == 'CREDIT' %}
+            <span class="badge-credit">Crédito</span>
+          {% else %}
+            <span class="badge-debit">Débito</span>
+          {% endif %}
+        </td>
+        <td style="font-weight: 500;">R$ {{ transaction.amount }}</td>
+      </tr>
+      {% empty %}
+      {# Exibido quando não há transações #}
+      <tr>
+        <td colspan="3" style="text-align: center; color: var(--text-muted); padding: 2rem;">
+          Nenhuma movimentação registrada nesta conta ainda.
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
