@@ -1,29 +1,19 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
-from django.contrib.auth.forms import UserChangeForm, UserCreationForm
 
+from .forms import CustomUserChangeForm, CustomUserCreationForm
 from .models import User
-
-# Register your models here.
-
-
-class CustomUserCreationForm(UserCreationForm):
-    class Meta(UserCreationForm.Meta):
-        model = User
-        fields = (
-            'username',
-            'email',
-        )
-
-
-class CustomUserChangeForm(UserChangeForm):
-    class Meta(UserChangeForm.Meta):
-        model = User
-        fields = '__all__'
 
 
 @admin.register(User)
 class UserAdmin(BaseUserAdmin):
+    """
+    Configuração do admin para o modelo User.
+
+    Utiliza forms customizados que apontam para o modelo User
+    (necessário pois herdamos AbstractUser). add_fieldsets define
+    quais campos aparecem na tela de criação de usuário no admin.
+    """
     form = CustomUserChangeForm
     add_form = CustomUserCreationForm
 

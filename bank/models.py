@@ -5,8 +5,15 @@ from django.db import models
 from users.models import User
 
 
-# Create your models here.
 class Account(models.Model):
+    """
+    Representa uma conta financeira do usuário.
+
+    Cada conta possui um saldo (value) que é atualizado automaticamente
+    via signals sempre que uma transação é criada. O relacionamento com
+    User é opcional (SET_NULL) para preservar o histórico caso o usuário
+    seja removido.
+    """
     id = models.UUIDField(
         'Identificador', primary_key=True, editable=False, default=uuid.uuid4
     )
@@ -26,11 +33,26 @@ class Account(models.Model):
         verbose_name_plural = 'Contas'
 
 
-class Transaction(models.Model):
-    class TransactionType(models.TextChoices):
-        CREDIT = 'CREDIT', 'Crédito'
-        DEBIT = 'DEBIT', 'Débito'
+class TransactionType(models.TextChoices):
+    """
+    Enumeração dos tipos de transação.
 
+    CREDIT → entrada de dinheiro (aumenta o saldo da conta)
+    DEBIT  → saída de dinheiro (diminui o saldo da conta)
+    """
+    CREDIT = 'CREDIT', 'Crédito'
+    DEBIT = 'DEBIT', 'Débito'
+
+
+class Transaction(models.Model):
+    """
+    Registra uma movimentação financeira.
+
+    Cada transação é vinculada a uma Account e pode ser do tipo
+    CREDIT ou DEBIT. O campo created_at é preenchido automaticamente
+    no momento da criação. O saldo da conta vinculada é atualizado
+    automaticamente via signals (bank/signals.py).
+    """
     id = models.UUIDField(
         'Identificador', primary_key=True, editable=False, default=uuid.uuid4
     )
